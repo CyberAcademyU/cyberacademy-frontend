@@ -18,17 +18,8 @@ import { isNativeApp } from '../../core/platform';
 @Component({
   selector: 'ca-google-button',
   template: `
-    @if (native) {
-      <!-- Google no permite su inicio de sesión dentro de WebViews como la de la app. -->
-      <p class="native-hint">
-        @if (link()) {
-          Puedes vincular tu cuenta de Google desde la web.
-        } @else {
-          En la app se entra con correo y contraseña. ¿Creaste tu cuenta con Google? Usa
-          «¿Olvidaste tu contraseña?» para crear una.
-        }
-      </p>
-    } @else {
+    <!-- Google no permite su inicio de sesión dentro de WebViews: en la app no se muestra nada. -->
+    @if (!native) {
     <div
       class="google-wrap"
       [hidden]="justLinked()"
@@ -104,11 +95,6 @@ import { isNativeApp } from '../../core/platform';
     }
     p {
       margin: 0;
-    }
-    .native-hint {
-      color: var(--ca-text-dim);
-      font-size: var(--ca-text-sm);
-      text-align: center;
     }
     .google-wrap {
       position: relative;
