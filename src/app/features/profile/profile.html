@@ -172,6 +172,13 @@
       </div>
     </div>
 
+    <!-- En la app la cabecera no tiene botón de salir: se cierra sesión al final del perfil. -->
+    @if (native && !embedded()) {
+      <button type="button" class="ca-btn ca-btn--danger ca-btn--block app-logout" (click)="logout()">
+        <ca-icon name="logout" [size]="16" /> Cerrar sesión
+      </button>
+    }
+
     @if (editing() && p.role !== 'ADMIN') {
       <app-profile-edit-dialog [profile]="p" (saved)="onSaved()" (cancel)="editing.set(false)" />
     }

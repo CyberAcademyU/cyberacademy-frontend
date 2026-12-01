@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Mismo fondo que la web (token ca-void): sin franjas claras alrededor de la app. -->
+    <color name="ca_void">#070709</color>
+</resources>

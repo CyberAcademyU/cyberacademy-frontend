@@ -13,10 +13,22 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { AuthService } from '../../core/services/auth';
 import { GoogleIdentity, GoogleIdentityService } from '../../core/services/google-identity';
+import { isNativeApp } from '../../core/platform';
 
 @Component({
   selector: 'ca-google-button',
   template: `
+    @if (native) {
+      <!-- Google no permite su inicio de sesión dentro de WebViews como la de la app. -->
+      <p class="native-hint">
+        @if (link()) {
+          Puedes vincular tu cuenta de Google desde la web.
+        } @else {
+          En la app se entra con correo y contraseña. ¿Creaste tu cuenta con Google? Usa
+          «¿Olvidaste tu contraseña?» para crear una.
+        }
+      </p>
+    } @else {
     <div
       class="google-wrap"
       [hidden]="justLinked()"
@@ -80,6 +92,7 @@ import { GoogleIdentity, GoogleIdentityService } from '../../core/services/googl
     @if (message()) {
       <p class="message-error" role="status">{{ message() }}</p>
     }
+    }
   `,
   styles: `
     :host {
@@ -91,6 +104,11 @@ import { GoogleIdentity, GoogleIdentityService } from '../../core/services/googl
     }
     p {
       margin: 0;
+    }
+    .native-hint {
+      color: var(--ca-text-dim);
+      font-size: var(--ca-text-sm);
+      text-align: center;
     }
     .google-wrap {
       position: relative;
@@ -189,6 +207,7 @@ import { GoogleIdentity, GoogleIdentityService } from '../../core/services/googl
   `,
 })
 export class GoogleButtonComponent implements AfterViewInit {
+  protected readonly native = isNativeApp();
   readonly link = input(false);
   readonly signup = input(false);
   readonly linked = output<void>();
@@ -211,6 +230,7 @@ export class GoogleButtonComponent implements AfterViewInit {
   private hideMessageTimer?: ReturnType<typeof setTimeout>;
 
   ngAfterViewInit() {
+    if (this.native) return;
     this.google.attach(this, (credential) => this.login(credential));
     const resume = () => {
       if (!document.hidden && !this.busy() && !this.justLinked() && !this.google.isFresh())

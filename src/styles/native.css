@@ -1,0 +1,147 @@
+/*
+ * Diseño de la app (Android/iOS con Capacitor).
+ *
+ * Todas las reglas empiezan por html.ca-native: esa clase solo la añade main.ts cuando la web
+ * corre dentro de la app (Capacitor.isNativePlatform()). En el navegador nada de esto aplica,
+ * así que la web no cambia.
+ *
+ * Barras del sistema: Capacitor 8 pone la WebView de borde a borde e inyecta
+ * --safe-area-inset-top / --safe-area-inset-bottom con el alto real de la barra de estado y de
+ * la barra de navegación de Android. env() es el respaldo en WebViews modernas.
+ */
+
+html.ca-native {
+  --ca-safe-top: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
+  --ca-safe-bottom: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
+  --ca-bottom-nav: 60px;
+
+  /* Escala tipográfica y espaciado de móvil: los componentes usan estos tokens. */
+  --ca-text-lg: 1.125rem;
+  --ca-text-xl: 1.3rem;
+  --ca-text-2xl: 1.55rem;
+  --ca-text-3xl: 1.8rem;
+  --ca-text-4xl: 2.1rem;
+  --ca-space-5: 1.125rem;
+  --ca-space-6: 1.5rem;
+  --ca-space-7: 2rem;
+  --ca-space-8: 2.5rem;
+
+  /* Sensación de app: sin destello azul al tocar ni rebote/recarga al tirar de la página. */
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+}
+
+/* ---------- Barra de estado ---------- */
+html.ca-native body {
+  padding-top: var(--ca-safe-top);
+  overscroll-behavior: none;
+}
+/* Franja opaca bajo la barra de estado: el contenido que se desplaza no se ve detrás de la hora. */
+html.ca-native body::before {
+  content: '';
+  position: fixed;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: 1000;
+  height: var(--ca-safe-top);
+  background: var(--ca-void);
+  pointer-events: none;
+}
+
+/* Elementos pegados arriba: se quedan debajo de la barra de estado, no detrás. */
+html.ca-native .topbar,
+html.ca-native .sidebar {
+  top: var(--ca-safe-top);
+}
+html.ca-native ca-message-notifications .notification {
+  top: calc(var(--ca-safe-top) + 68px);
+}
+
+/* ---------- Cabecera del estudiante ---------- */
+html.ca-native .topbar .inner {
+  min-height: 56px;
+  gap: var(--ca-space-3);
+}
+/* Marca: logo + "Cyber" arriba y "Academy" abajo. */
+html.ca-native ca-logo .word {
+  display: flex !important;
+  flex-direction: column;
+  font-size: 0.95rem;
+  line-height: 1.05;
+  letter-spacing: 0.02em;
+}
+html.ca-native ca-logo {
+  gap: 8px;
+}
+/* Perfil y cerrar sesión ya están en la barra inferior (Perfil) y en la página de perfil. */
+html.ca-native .topbar .me,
+html.ca-native .topbar .actions > button.ca-icon-btn {
+  display: none;
+}
+html.ca-native .topbar .actions {
+  gap: var(--ca-space-2);
+}
+
+/* ---------- Barra de navegación inferior ---------- */
+html.ca-native .nav--bottom {
+  padding-bottom: var(--ca-safe-bottom) !important;
+}
+html.ca-native .nav--bottom a {
+  min-height: var(--ca-bottom-nav);
+  user-select: none;
+}
+html.ca-native body:has(ca-app-header) {
+  padding-bottom: calc(var(--ca-bottom-nav) + var(--ca-safe-bottom) + var(--ca-space-4));
+}
+
+/* ---------- Rocu ---------- */
+/* Botón redondo sobre la barra inferior, sin tapar la pestaña Perfil. */
+html.ca-native .rocu {
+  right: 14px;
+  bottom: calc(var(--ca-safe-bottom) + 16px);
+}
+html.ca-native body:has(ca-app-header) .rocu {
+  bottom: calc(var(--ca-bottom-nav) + var(--ca-safe-bottom) + 12px);
+}
+html.ca-native .rocu-introduction,
+html.ca-native .rocu-launcher-label,
+html.ca-native .rocu-tooltip {
+  display: none;
+}
+html.ca-native .rocu-launcher {
+  width: 54px;
+  min-height: 54px;
+  padding: 0;
+  border-radius: 50%;
+}
+
+/* ---------- Acceso (login, registro, recuperar contraseña) ---------- */
+/* El eslogan y la lista de ventajas son de la web; en la app, solo la marca y el formulario. */
+html.ca-native .briefing .copy,
+html.ca-native .briefing .scene {
+  display: none;
+}
+html.ca-native .briefing .home ca-logo .word {
+  font-size: 1.15rem;
+}
+
+/* ---------- Ajustes generales de móvil ---------- */
+/* Objetivos táctiles de al menos 44 px. */
+html.ca-native .ca-btn,
+html.ca-native .ca-icon-btn {
+  min-height: 44px;
+}
+html.ca-native .ca-icon-btn {
+  min-width: 44px;
+}
+/* Sin efectos hover pegados tras tocar. */
+html.ca-native a,
+html.ca-native button {
+  -webkit-touch-callout: none;
+}
+
+/* Cerrar sesión al final del perfil (solo existe en la app). */
+html.ca-native .app-logout {
+  margin-top: var(--ca-space-6);
+}
