@@ -13,6 +13,7 @@ import { ActivityHeatmapComponent } from '../../shared/ui/activity-heatmap';
 import { IconComponent } from '../../shared/ui/icon';
 import { ProfileEditDialogComponent } from './profile-edit-dialog';
 import { PasswordFormComponent } from './password-form';
+import { BiometricSettingsComponent } from './biometric-settings';
 import { ProfilePictureComponent } from './profile-picture';
 import { transientMessage } from '../../shared/ui/transient-message';
 
@@ -35,6 +36,7 @@ interface ChecklistItem {
     IconComponent,
     ProfileEditDialogComponent,
     PasswordFormComponent,
+    BiometricSettingsComponent,
     ProfilePictureComponent
   ],
   host: { '(document:keydown.escape)': 'editing.set(false)', '[class.is-embedded]': 'embedded()' },

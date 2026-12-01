@@ -131,6 +131,13 @@ export class AuthService {
       }),
     );
   }
+  /** Acceso con huella (app): el reto ya viene firmado por la llave del dispositivo. */
+  deviceLogin(credentialId: string, challenge: string, signature: string): Observable<ApiResponse<AuthResponse>> {
+    return this.http
+      .post<ApiResponse<AuthResponse>>(`${this.apiUrl}/auth/device/login`, { credentialId, challenge, signature })
+      .pipe(tap((response) => { if (response.data) this.signedIn(response.data.user); }));
+  }
+
   googleChallenge() {
     return this.http.post<{ clientId: string; nonce: string }>(
       `${this.apiUrl}/auth/google/challenge`,

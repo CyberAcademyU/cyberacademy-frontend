@@ -3,6 +3,9 @@ import { GoogleButtonComponent } from '../google-button';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/services/auth';
+import { BiometricService } from '../../../core/services/biometric';
+import { isNativeApp } from '../../../core/platform';
+import { HttpErrorResponse } from '@angular/common/http';
 import { rateLimitMessage } from '../../../core/services/rate-limit-message';
 import { AuthShellComponent } from '../../../shared/ui/auth-shell';
 import { IconComponent } from '../../../shared/ui/icon';
@@ -18,7 +21,11 @@ import { transientMessage } from '../../../shared/ui/transient-message';
 })
 export class LoginComponent {
   private fb = inject(FormBuilder);
+  private biometric = inject(BiometricService);
   isLoading = signal(false);
+  biometricBusy = signal(false);
+  /** Credencial de huella de este teléfono (solo existe en la app). */
+  readonly biometricEnrollment = () => (isNativeApp() ? this.biometric.enrollment() : null);
   loginError = transientMessage<string | null>(null);
   verifiedSuccess = transientMessage(false);
   passwordChanged = transientMessage(false);
@@ -54,5 +61,23 @@ export class LoginComponent {
           : err.error?.message || 'Correo o contraseña incorrectos.'));
       }
     });
+  }
+
+  async loginWithBiometric(): Promise<void> {
+    this.biometricBusy.set(true);
+    this.loginError.set(null);
+    try {
+      const user = await this.biometric.login();
+      void this.router.navigate([user.role === 'ADMIN' ? '/dashboard/admin' : '/dashboard/student']);
+    } catch (error) {
+      const code = (error as { code?: string }).code;
+      if (code !== 'CANCELLED') {
+        this.loginError.set(error instanceof HttpErrorResponse
+          ? rateLimitMessage(error) ?? error.error?.message ?? 'No se pudo entrar con la huella.'
+          : (error as { message?: string }).message || 'No se pudo entrar con la huella.');
+      }
+    } finally {
+      this.biometricBusy.set(false);
+    }
   }
 }

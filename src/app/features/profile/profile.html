@@ -164,6 +164,10 @@
           </dl>
           <h3 class="subhead"><ca-icon name="key" [size]="16" /> Cambiar contraseña</h3>
           <app-password-form />
+          <!-- Solo en la app; también para administradores (su perfil va incrustado en el panel). -->
+          @if (native) {
+            <app-biometric-settings />
+          }
           @if (showGoogleLink() && !native) {
             <h3 class="subhead">Vincular mi cuenta de Google</h3>
             <ca-google-button [link]="true" (linkSucceeded)="onGoogleLinkSucceeded()" (linked)="onGoogleLinked()" />
