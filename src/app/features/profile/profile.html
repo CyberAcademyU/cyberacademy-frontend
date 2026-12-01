@@ -164,7 +164,7 @@
           </dl>
           <h3 class="subhead"><ca-icon name="key" [size]="16" /> Cambiar contraseña</h3>
           <app-password-form />
-          @if (showGoogleLink()) {
+          @if (showGoogleLink() && !native) {
             <h3 class="subhead">Vincular mi cuenta de Google</h3>
             <ca-google-button [link]="true" (linkSucceeded)="onGoogleLinkSucceeded()" (linked)="onGoogleLinked()" />
           }

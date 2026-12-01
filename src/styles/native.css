@@ -145,3 +145,8 @@ html.ca-native button {
 html.ca-native .app-logout {
   margin-top: var(--ca-space-6);
 }
+
+/* Sin login de Google en la app: el componente no ocupa espacio. */
+html.ca-native ca-google-button {
+  display: none;
+}
