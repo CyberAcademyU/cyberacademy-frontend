@@ -1,5 +1,7 @@
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject, input, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
+import { AuthService } from '../../core/services/auth';
+import { isNativeApp } from '../../core/platform';
 import { GoogleButtonComponent } from '../auth/google-button';
 import { ProfileService } from '../../core/services/profile';
 import { Badge } from '../../core/models/profile.model';
@@ -42,6 +44,9 @@ interface ChecklistItem {
 export class ProfileComponent implements OnInit {
   readonly embedded = input(false);
   private profileService = inject(ProfileService);
+  private auth = inject(AuthService);
+  private router = inject(Router);
+  protected readonly native = isNativeApp();
 
   profile = this.profileService.profile;
   loading = signal(true);
@@ -129,5 +134,10 @@ export class ProfileComponent implements OnInit {
 
   tierColor(code: string): string {
     return `var(--ca-tier-${code.toLowerCase()})`;
+  }
+
+  logout(): void {
+    this.auth.logout();
+    void this.router.navigate(['/']);
   }
 }

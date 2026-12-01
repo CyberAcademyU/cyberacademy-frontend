@@ -2,12 +2,15 @@ import { Routes } from '@angular/router';
 import { authGuard } from './core/guards/auth-guard';
 import { adminGuard } from './core/guards/admin-guard';
 import { studentGuard } from './core/guards/student-guard';
+import { nativeEntryGuard } from './core/guards/native-entry-guard';
 
 export const routes: Routes = [
   // Páginas públicas: portada y catálogo de módulos
   {
     path: '',
     pathMatch: 'full',
+    // En la app va directo al login o al panel; en la web muestra la portada.
+    canActivate: [nativeEntryGuard],
     title: 'CyberAcademy · Aprende ciberseguridad',
     loadComponent: () => import('./features/landing/intro').then(m => m.IntroComponent)
   },
