@@ -139,3 +139,12 @@
 }
 .password-reveal:hover { color: var(--ca-signal); }
 .password-reveal:focus-visible { outline: 2px solid var(--ca-signal); outline-offset: -3px; }
+
+/* Acceso con huella (solo en la app) */
+.biometric-login {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ca-space-2);
+  margin-top: var(--ca-space-3);
+}

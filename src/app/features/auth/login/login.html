@@ -31,6 +31,14 @@
       {{ isLoading() ? 'Iniciando sesión…' : 'Iniciar sesión' }}
     </button>
   </form>
+  <!-- Solo en la app y si este teléfono tiene la huella activada (desde el perfil). -->
+  @if (biometricEnrollment(); as enrollment) {
+    <button type="button" class="ca-btn ca-btn--block biometric-login" (click)="loginWithBiometric()"
+            [attr.aria-busy]="biometricBusy()" [disabled]="biometricBusy() || isLoading()">
+      <ca-icon name="fingerprint" [size]="20" />
+      {{ biometricBusy() ? 'Verificando…' : 'Entrar con huella' }}
+    </button>
+  }
   <ca-google-button />
 
   <p class="switch">¿Primera vez aquí? <a routerLink="/auth/register" class="ca-link">Crea tu cuenta</a></p>
