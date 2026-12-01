@@ -4,6 +4,11 @@
   <meta charset="utf-8">
   <!-- 1. Nombre oficial en la pestaña del navegador -->
   <title>CyberAcademy</title>
+  <!-- Abre la conexión TLS con la API mientras se descarga la app (ahorra ~100-200 ms en la
+       primera llamada). Sin "crossorigin": las peticiones a la API llevan cookies, y el
+       navegador solo reutiliza la conexión si coincide ese modo. -->
+  <link rel="preconnect" href="https://backend.migueltalavera.site">
+  <link rel="dns-prefetch" href="https://backend.migueltalavera.site">
   <script id="google-identity" src="https://accounts.google.com/gsi/client" async defer></script>
   <base href="/">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
