@@ -24,6 +24,11 @@ export const routes: Routes = [
     path: 'auth',
     children: [
       {
+        path: 'admin-mfa',
+        title: 'Verificación administrativa · CyberAcademy',
+        loadComponent: () => import('./features/auth/admin-mfa/admin-mfa').then(m => m.AdminMfaComponent)
+      },
+      {
         path: 'google-details',
         title: 'Completa tu registro · CyberAcademy',
         loadComponent: () => import('./features/auth/google-details/google-details').then(m => m.GoogleDetailsComponent)
