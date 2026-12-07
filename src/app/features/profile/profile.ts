@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject, input, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/services/auth';
+import { AdminMfaApi } from '../../core/services/admin-mfa';
 import { isNativeApp } from '../../core/platform';
 import { GoogleButtonComponent } from '../auth/google-button';
 import { ProfileService } from '../../core/services/profile';
@@ -45,8 +46,9 @@ interface ChecklistItem {
 })
 export class ProfileComponent implements OnInit {
   readonly embedded = input(false);
-  readonly adminMfaEnabled = input(false);
-  readonly adminMfaEnrolled = input(false);
+  private readonly adminMfaApi = inject(AdminMfaApi);
+  readonly adminMfa = this.adminMfaApi.state;
+  readonly adminMfaError = signal(false);
   private profileService = inject(ProfileService);
   private auth = inject(AuthService);
   private router = inject(Router);
@@ -101,7 +103,13 @@ export class ProfileComponent implements OnInit {
     this.loading.set(true);
     this.error.set(null);
     this.profileService.load().subscribe({
-      next: () => this.loading.set(false),
+      next: ({ data }) => {
+        this.loading.set(false);
+        // El guard ya consultó el estado al entrar en el panel administrativo.
+        if (!this.embedded() && !this.native && data?.role === 'ADMIN') {
+          void this.refreshAdminMfa();
+        }
+      },
       error: err => {
         this.loading.set(false);
         this.error.set(err?.status === 0
@@ -109,6 +117,16 @@ export class ProfileComponent implements OnInit {
           : err?.error?.message || 'No se pudo cargar tu perfil.');
       }
     });
+  }
+
+  async refreshAdminMfa(): Promise<void> {
+    if (this.native || this.profile()?.role !== 'ADMIN') return;
+    this.adminMfaError.set(false);
+    try {
+      await this.adminMfaApi.status();
+    } catch {
+      this.adminMfaError.set(true);
+    }
   }
 
   onSaved(): void {

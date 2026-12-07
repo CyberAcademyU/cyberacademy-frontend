@@ -164,9 +164,12 @@
           </dl>
           <h3 class="subhead"><ca-icon name="key" [size]="16" /> Cambiar contraseña</h3>
           <app-password-form />
-          @if (p.role === 'ADMIN' && !native && adminMfaEnabled()) {
+          @if (p.role === 'ADMIN' && !native && (adminMfa()?.enabled || adminMfaError())) {
             <h3 class="subhead"><ca-icon name="key" [size]="16" /> Segundo factor</h3>
-            @if (adminMfaEnrolled()) {
+            @if (adminMfaError()) {
+              <p class="muted" role="status">No se pudo consultar el estado del autenticador.</p>
+              <button type="button" class="ca-link" (click)="refreshAdminMfa()">Reintentar</button>
+            } @else if (adminMfa()?.enrolled) {
               <p class="google-linked"><ca-icon name="check" [size]="16" /> Autenticador vinculado</p>
               <a class="ca-link" routerLink="/auth/admin-mfa">Ver segundo factor</a>
             } @else {
