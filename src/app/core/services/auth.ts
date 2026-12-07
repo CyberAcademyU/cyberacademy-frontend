@@ -108,8 +108,8 @@ export class AuthService {
     return this.refreshPending;
   }
 
-  register(data: RegisterRequest): Observable<ApiResponse<{ email: string }>> {
-    return this.http.post<ApiResponse<{ email: string }>>(`${this.apiUrl}/auth/register`, data);
+  register(data: RegisterRequest): Observable<ApiResponse<void>> {
+    return this.http.post<ApiResponse<void>>(`${this.apiUrl}/auth/register`, data);
   }
   verifyOtp(data: VerifyOtpRequest): Observable<ApiResponse<{ verified: boolean }>> {
     return from(sealPasswords(this.transport, data, { password: 'sealedPassword' })).pipe(
