@@ -2,7 +2,7 @@
   <header class="head">
     <span class="otp-icon"><ca-icon name="mail" [size]="22" /></span>
     <h2>Revisa tu correo</h2>
-    <p>Escribe el código de 6 dígitos que enviamos a <strong>{{ email() }}</strong>.</p>
+    <p>Si necesitas verificar <strong>{{ email() }}</strong>, recibirás un código de 6 dígitos. Puede tardar unos instantes.</p>
   </header>
 
   @if (errorMessage()) {
@@ -60,5 +60,7 @@
       </button>
     }
   </div>
+  <p class="ca-field-hint">¿Ya tienes cuenta? <a routerLink="/auth/login" class="ca-link">Inicia sesión</a> o
+    <a routerLink="/auth/recuperar-contrasena" class="ca-link">recupera tu contraseña</a>.</p>
   <p class="ca-field-hint">Si el correo es incorrecto, inicia un nuevo registro. El anterior caducará en 24 horas.</p>
 </ca-auth-shell>
