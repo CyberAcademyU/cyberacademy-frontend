@@ -39,9 +39,10 @@ describe('perfil del administrador dentro del panel', () => {
     });
   });
 
-  function render() {
+  function render(adminMfaEnabled = false) {
     const fixture = TestBed.createComponent(ProfileComponent);
     fixture.componentRef.setInput('embedded', true);
+    fixture.componentRef.setInput('adminMfaEnabled', adminMfaEnabled);
     fixture.detectChanges();
     return fixture;
   }
@@ -58,6 +59,24 @@ describe('perfil del administrador dentro del panel', () => {
     expect(root.querySelector('.identity-edit')).toBeNull();
     expect(root.querySelector('ca-google-button')).not.toBeNull();
     expect(fixture.componentInstance.checklist().length).toBe(3);
+  });
+
+  it('muestra el enlace al segundo factor en Cuenta y seguridad para administradores web', () => {
+    const root: HTMLElement = render(true).nativeElement;
+    const account = root.querySelector('section[aria-labelledby="account-title"]');
+    const link = account?.querySelector('a[href="/auth/admin-mfa"]');
+    expect(link?.textContent).toContain('Configurar segundo factor');
+  });
+
+  it('oculta el segundo factor cuando no está habilitado', () => {
+    const root: HTMLElement = render().nativeElement;
+    expect(root.querySelector('a[href="/auth/admin-mfa"]')).toBeNull();
+  });
+
+  it('no ofrece el segundo factor administrativo a estudiantes', () => {
+    profile.update(p => ({ ...p!, role: 'STUDENT' }));
+    const root: HTMLElement = render(true).nativeElement;
+    expect(root.querySelector('a[href="/auth/admin-mfa"]')).toBeNull();
   });
 
   it('no ofrece vincular Google si ya está vinculado', () => {

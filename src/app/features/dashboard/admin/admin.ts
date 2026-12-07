@@ -1,7 +1,7 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 import { AdminMfaApi } from '../../../core/services/admin-mfa';
 import { AuthService } from '../../../core/services/auth';
 import { ModulesService } from '../../../core/services/modules';
@@ -58,7 +58,6 @@ interface SectionDraft {
   imports: [
     CommonModule,
     FormsModule,
-    RouterLink,
     LogoComponent,
     IconComponent,
     ModuleCoverComponent,
