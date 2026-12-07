@@ -39,10 +39,11 @@ describe('perfil del administrador dentro del panel', () => {
     });
   });
 
-  function render(adminMfaEnabled = false) {
+  function render(adminMfaEnabled = false, adminMfaEnrolled = false) {
     const fixture = TestBed.createComponent(ProfileComponent);
     fixture.componentRef.setInput('embedded', true);
     fixture.componentRef.setInput('adminMfaEnabled', adminMfaEnabled);
+    fixture.componentRef.setInput('adminMfaEnrolled', adminMfaEnrolled);
     fixture.detectChanges();
     return fixture;
   }
@@ -65,7 +66,19 @@ describe('perfil del administrador dentro del panel', () => {
     const root: HTMLElement = render(true).nativeElement;
     const account = root.querySelector('section[aria-labelledby="account-title"]');
     const link = account?.querySelector('a[href="/auth/admin-mfa"]');
+    expect(account?.textContent).toContain('Sin configurar');
     expect(link?.textContent).toContain('Configurar segundo factor');
+  });
+
+  it('confirma que el autenticador está vinculado y actualiza el enlace', () => {
+    const fixture = render(true);
+    fixture.componentRef.setInput('adminMfaEnrolled', true);
+    fixture.detectChanges();
+    const root: HTMLElement = fixture.nativeElement;
+    const account = root.querySelector('section[aria-labelledby="account-title"]');
+    expect(account?.textContent).toContain('Autenticador vinculado');
+    expect(account?.textContent).not.toContain('Sin configurar');
+    expect(account?.querySelector('a[href="/auth/admin-mfa"]')?.textContent).toContain('Ver segundo factor');
   });
 
   it('oculta el segundo factor cuando no está habilitado', () => {
