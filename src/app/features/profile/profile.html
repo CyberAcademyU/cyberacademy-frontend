@@ -166,8 +166,13 @@
           <app-password-form />
           @if (p.role === 'ADMIN' && !native && adminMfaEnabled()) {
             <h3 class="subhead"><ca-icon name="key" [size]="16" /> Segundo factor</h3>
-            <p class="muted">Configura una aplicación autenticadora para proteger el acceso administrativo.</p>
-            <a class="ca-link" routerLink="/auth/admin-mfa">Configurar segundo factor</a>
+            @if (adminMfaEnrolled()) {
+              <p class="google-linked"><ca-icon name="check" [size]="16" /> Autenticador vinculado</p>
+              <a class="ca-link" routerLink="/auth/admin-mfa">Ver segundo factor</a>
+            } @else {
+              <p class="muted">Sin configurar</p>
+              <a class="ca-link" routerLink="/auth/admin-mfa">Configurar segundo factor</a>
+            }
           }
           <!-- Solo en la app; también para administradores (su perfil va incrustado en el panel). -->
           @if (native) {

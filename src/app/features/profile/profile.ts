@@ -46,6 +46,7 @@ interface ChecklistItem {
 export class ProfileComponent implements OnInit {
   readonly embedded = input(false);
   readonly adminMfaEnabled = input(false);
+  readonly adminMfaEnrolled = input(false);
   private profileService = inject(ProfileService);
   private auth = inject(AuthService);
   private router = inject(Router);

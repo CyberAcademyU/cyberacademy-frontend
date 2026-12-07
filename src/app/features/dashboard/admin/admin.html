@@ -51,7 +51,8 @@
       }
     }
     @if (activeTab() === 'perfil') {
-      <app-profile [embedded]="true" [adminMfaEnabled]="adminMfa()?.enabled === true" />
+      <app-profile [embedded]="true" [adminMfaEnabled]="adminMfa()?.enabled === true"
+                   [adminMfaEnrolled]="adminMfa()?.enrolled === true" />
     }
     @if (exportSuccess()) {
       <div class="ca-alert ca-alert--secure toast" role="status">
