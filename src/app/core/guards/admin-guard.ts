@@ -2,6 +2,7 @@ import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { AuthService } from '../services/auth';
+import { AdminMfaApi } from '../services/admin-mfa';
 import { ProfileService } from '../services/profile';
 
 /** A dónde regresa quien no es administrador. */
@@ -18,6 +19,15 @@ export const adminGuard: CanActivateFn = async (_route, state) => {
   const router = inject(Router);
   // inject() debe ejecutarse antes del primer await: el contexto de inyección no sobrevive.
   const profileService = inject(ProfileService);
+  const mfa = inject(AdminMfaApi);
+  const verification = async () => {
+    try {
+      const status = await mfa.status();
+      return status.enforced && !status.verified ? router.createUrlTree(['/auth/admin-mfa']) : true;
+    } catch {
+      return router.createUrlTree(['/auth/admin-mfa']);
+    }
+  };
 
   // 1. Esperar la restauración de sesión y comprobar autenticación
   await authService.initialize();
@@ -27,7 +37,7 @@ export const adminGuard: CanActivateFn = async (_route, state) => {
 
   // 2. Con rol ADMIN guardado y sesión vigente: entrar directo
   if (authService.isAdmin()) {
-    return true;
+    return verification();
   }
 
   // 3. El rol local no es ADMIN: preguntar al servidor antes de mostrar el panel.
@@ -39,7 +49,7 @@ export const adminGuard: CanActivateFn = async (_route, state) => {
       authService.syncUserRole(role);
     }
     if (role === 'ADMIN') {
-      return true;
+      return verification();
     }
   } catch {
     // 403/401 o red caída: no es admin a efectos de la UI (el backend protege los datos)

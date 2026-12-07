@@ -1,0 +1,65 @@
+<ca-auth-shell>
+  <header class="head">
+    <h2>Verificación de administrador</h2>
+    <p>Protege el acceso al panel con un autenticador.</p>
+  </header>
+  @if (failure()) {
+    <p class="ca-alert ca-alert--threat" role="alert">{{ failure() }}</p>
+  }
+  @if (backup().length) {
+    <h3>Guarda tus códigos de recuperación</h3>
+    <p>Solo se muestran una vez. Cada uno sirve para un único acceso. Guárdalos en un lugar seguro.</p>
+    <ul>
+      @for (item of backup(); track item) { <li><code>{{ item }}</code></li> }
+    </ul>
+    <button type="button" class="ca-btn ca-btn--primary" (click)="leave()">Ya guardé mis códigos</button>
+  } @else if (state(); as mfa) {
+    @if (!mfa.enabled) {
+      <p>El segundo factor aún no está habilitado.</p>
+      <a routerLink="/dashboard/admin">Volver al panel</a>
+    } @else if (mfa.enrolled && mfa.verified) {
+      <p>Tu segundo factor está verificado en esta sesión.</p>
+      <a routerLink="/dashboard/admin">Volver al panel</a>
+    } @else if (mfa.enrolled) {
+      <form (ngSubmit)="verify()" class="form">
+        <label for="admin-mfa-code">{{ recovery ? 'Código de recuperación' : 'Código del autenticador' }}</label>
+        <input class="ca-input" id="admin-mfa-code" name="code" [(ngModel)]="code"
+          [attr.inputmode]="recovery ? 'text' : 'numeric'" autocomplete="one-time-code"
+          [attr.maxlength]="recovery ? 34 : 6" required />
+        <button type="submit" class="ca-btn ca-btn--primary" [disabled]="busy() || !code.trim()">Verificar</button>
+        <button type="button" class="ca-link" [disabled]="busy()" (click)="recovery = !recovery; code = ''">
+          {{ recovery ? 'Usar el autenticador' : 'Usar un código de recuperación' }}
+        </button>
+      </form>
+    } @else if (mfa.canEnroll) {
+      @if (key()) {
+        <p>Agrega una cuenta en tu app autenticadora. Usa la clave manual y elige el tipo <strong>basado en tiempo</strong>. No compartas esta clave.</p>
+        <p><code>{{ key() }}</code></p>
+        <form (ngSubmit)="confirm()" class="form">
+          <label for="enroll-mfa-code">Código de 6 dígitos</label>
+          <input class="ca-input" id="enroll-mfa-code" name="code" [(ngModel)]="code" inputmode="numeric"
+            autocomplete="one-time-code" maxlength="6" required />
+          <button type="submit" class="ca-btn ca-btn--primary" [disabled]="busy() || code.trim().length !== 6">Confirmar autenticador</button>
+          <button type="button" class="ca-link" [disabled]="busy()" (click)="key.set(''); code = ''">Empezar de nuevo</button>
+        </form>
+      } @else {
+        <p>Confirma tu contraseña de CyberAcademy para configurar el autenticador.</p>
+        <form (ngSubmit)="enroll()" class="form">
+          <label for="enroll-mfa-password">Contraseña actual</label>
+          <input class="ca-input" id="enroll-mfa-password" name="password" type="password" [(ngModel)]="password"
+            autocomplete="current-password" maxlength="128" required />
+          <button type="submit" class="ca-btn ca-btn--primary" [disabled]="busy() || !password">Configurar</button>
+        </form>
+      }
+    } @else {
+      <p>Esta cuenta no tiene un autenticador configurado. Contacta con el responsable de CyberAcademy para recuperar el acceso.</p>
+    }
+  } @else if (busy()) {
+    <p role="status">Comprobando la sesión…</p>
+  } @else {
+    <button type="button" class="ca-link" (click)="load()">Reintentar</button>
+  }
+  @if (!backup().length) {
+    <button type="button" class="ca-link" [disabled]="busy()" (click)="logout()">Cerrar sesión</button>
+  }
+</ca-auth-shell>

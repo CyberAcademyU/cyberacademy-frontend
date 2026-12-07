@@ -29,6 +29,9 @@
               [attr.aria-current]="activeTab() === 'mensajes' ? 'page' : null" (click)="selectTab('mensajes')">
         <ca-icon name="mail" /> <span>Enviar mensaje</span>
       </button>
+      @if (adminMfa()?.enabled) {
+        <a class="nav-item" routerLink="/auth/admin-mfa"><span>Segundo factor</span></a>
+      }
     </nav>
 
     <div class="sidebar-foot">
