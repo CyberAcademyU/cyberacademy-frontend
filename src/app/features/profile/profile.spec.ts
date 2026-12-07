@@ -7,6 +7,8 @@ import { ProfileComponent } from './profile';
 import { ProfileService } from '../../core/services/profile';
 import { Profile } from '../../core/models/profile.model';
 import { AuthService } from '../../core/services/auth';
+import { AdminMfaApi, AdminMfaState } from '../../core/services/admin-mfa';
+import { MessagesService } from '../../core/services/messages';
 import { GoogleButtonComponent } from '../auth/google-button';
 import { ProfileEditDialogComponent } from './profile-edit-dialog';
 import { ProfilePictureComponent } from './profile-picture';
@@ -15,9 +17,16 @@ import { vi } from 'vitest';
 describe('perfil del administrador dentro del panel', () => {
   const profile = signal<Profile | null>(null);
   const update = vi.fn();
+  const mfaState = signal<AdminMfaState | null>(null);
+  const status = vi.fn();
+  const mfa = (enrolled: boolean): AdminMfaState =>
+    ({ enabled: true, enforced: false, enrolled, verified: false, canEnroll: !enrolled });
 
   beforeEach(() => {
     update.mockReset();
+    mfaState.set(null);
+    status.mockReset();
+    status.mockImplementation(async () => mfaState());
     update.mockImplementation(() => of({ data: profile() }));
     profile.set({
       id: 'admin', role: 'ADMIN', email: 'admin@gmail.com', googleLinked: false,
@@ -35,15 +44,16 @@ describe('perfil del administrador dentro del panel', () => {
         provideRouter([]),
         { provide: ProfileService, useValue: { profile, load: () => of({ data: profile() }), update } },
         { provide: AuthService, useValue: { currentUserSignal: profile } },
+        { provide: AdminMfaApi, useValue: { state: mfaState, status } },
+        { provide: MessagesService, useValue: { unreadCount: signal(0) } },
       ],
     });
   });
 
-  function render(adminMfaEnabled = false, adminMfaEnrolled = false) {
+  function render(adminMfaEnabled = false, embedded = true) {
+    mfaState.set(adminMfaEnabled ? mfa(false) : null);
     const fixture = TestBed.createComponent(ProfileComponent);
-    fixture.componentRef.setInput('embedded', true);
-    fixture.componentRef.setInput('adminMfaEnabled', adminMfaEnabled);
-    fixture.componentRef.setInput('adminMfaEnrolled', adminMfaEnrolled);
+    fixture.componentRef.setInput('embedded', embedded);
     fixture.detectChanges();
     return fixture;
   }
@@ -72,13 +82,46 @@ describe('perfil del administrador dentro del panel', () => {
 
   it('confirma que el autenticador está vinculado y actualiza el enlace', () => {
     const fixture = render(true);
-    fixture.componentRef.setInput('adminMfaEnrolled', true);
+    mfaState.set(mfa(true));
     fixture.detectChanges();
     const root: HTMLElement = fixture.nativeElement;
     const account = root.querySelector('section[aria-labelledby="account-title"]');
     expect(account?.textContent).toContain('Autenticador vinculado');
     expect(account?.textContent).not.toContain('Sin configurar');
     expect(account?.querySelector('a[href="/auth/admin-mfa"]')?.textContent).toContain('Ver segundo factor');
+  });
+
+  it('consulta el estado desde el perfil independiente del administrador', async () => {
+    status.mockImplementationOnce(async () => {
+      const result = mfa(true);
+      mfaState.set(result);
+      return result;
+    });
+    const fixture = render(false, false);
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(status).toHaveBeenCalledTimes(1);
+    expect(fixture.nativeElement.textContent).toContain('Autenticador vinculado');
+  });
+
+  it('no repite la consulta que ya hizo el guard al montar el perfil dentro del panel', () => {
+    render(true);
+    expect(status).not.toHaveBeenCalled();
+  });
+
+  it('no consulta el MFA administrativo desde el perfil independiente del estudiante', () => {
+    profile.update(p => ({ ...p!, role: 'STUDENT' }));
+    render(false, false);
+    expect(status).not.toHaveBeenCalled();
+  });
+
+  it('no confunde un fallo de consulta con un autenticador sin configurar', async () => {
+    status.mockRejectedValueOnce(new Error('Estado no disponible'));
+    const fixture = render(false, false);
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('No se pudo consultar el estado del autenticador');
+    expect(fixture.nativeElement.textContent).not.toContain('Sin configurar');
   });
 
   it('oculta el segundo factor cuando no está habilitado', () => {
