@@ -1,8 +1,12 @@
+import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
 import { vi } from 'vitest';
-import { AdminMfaApi } from '../../../core/services/admin-mfa';
+import { adminGuard } from '../../../core/guards/admin-guard';
+import { AdminMfaApi, AdminMfaState } from '../../../core/services/admin-mfa';
 import { AuthService } from '../../../core/services/auth';
+import { ProfileService } from '../../../core/services/profile';
 import { AdminMfaComponent } from './admin-mfa';
 
 describe('AdminMfaComponent', () => {
@@ -19,7 +23,7 @@ describe('AdminMfaComponent', () => {
       provideRouter([]),
       { provide: AdminMfaApi, useValue: api },
       { provide: AuthService, useValue: {
-        initialize: () => Promise.resolve(), isAuthenticated: () => true, isAdmin: () => true, logout: vi.fn(),
+        initialize: () => Promise.resolve(), isAuthenticated: () => true, isAdmin: () => true, sessionVersion: () => 0, logout: vi.fn(),
       } },
     ] });
     const fixture = TestBed.createComponent(AdminMfaComponent);
@@ -32,6 +36,7 @@ describe('AdminMfaComponent', () => {
     await page.ngOnInit();
     page.password = 'test-only-password';
     await page.enroll();
+    expect(api.status).toHaveBeenCalledOnce(); // Direct entry (no router handoff).
     expect(api.enroll).toHaveBeenCalledOnce();
     expect(page.password).toBe('');
     expect(page.key()).toBe('TEST_BASE32');
@@ -57,5 +62,71 @@ describe('AdminMfaComponent', () => {
     page.code = '123456';
     await page.verify();
     expect(navigate).toHaveBeenCalledWith('/dashboard/admin');
+  });
+});
+
+@Component({ template: '' })
+class EmptyPage {}
+
+describe('admin MFA navigation', () => {
+  const challengeStatus: AdminMfaState = {
+    enabled: true, enforced: true, enrolled: true, verified: false, canEnroll: false,
+  };
+
+  function setup(changeSession = false) {
+    const api = { status: vi.fn().mockResolvedValue(challengeStatus) };
+    let sessionVersion = 1;
+    let initialized = 0;
+    TestBed.configureTestingModule({ providers: [
+      provideRouter([
+        { path: '', component: EmptyPage },
+        { path: 'dashboard/admin', component: EmptyPage, canActivate: [adminGuard] },
+        { path: 'auth/admin-mfa', component: AdminMfaComponent },
+      ]),
+      { provide: AuthService, useValue: {
+        isAuthenticated: () => true,
+        isAdmin: () => true,
+        sessionVersion: () => sessionVersion,
+        initialize: async () => { if (++initialized === 2 && changeSession) sessionVersion++; },
+      } },
+      { provide: ProfileService, useValue: {} },
+      { provide: AdminMfaApi, useValue: api },
+    ] });
+    return api;
+  }
+
+  it('uses one status request for guard and prompt but fetches again on direct entry and retry', async () => {
+    const api = setup();
+    const harness = await RouterTestingHarness.create();
+    const page = await harness.navigateByUrl('/dashboard/admin', AdminMfaComponent);
+    await harness.fixture.whenStable();
+    expect(page.state()).toEqual(challengeStatus);
+    expect(api.status).toHaveBeenCalledTimes(1);
+    await harness.navigateByUrl('/');
+    const direct = await harness.navigateByUrl('/auth/admin-mfa', AdminMfaComponent);
+    await harness.fixture.whenStable();
+    expect(direct.state()).toEqual(challengeStatus);
+    expect(api.status).toHaveBeenCalledTimes(2);
+    await direct.load();
+    expect(api.status).toHaveBeenCalledTimes(3);
+  });
+
+  it('gets fresh status when the session changes before the prompt initializes', async () => {
+    const api = setup(true);
+    const harness = await RouterTestingHarness.create();
+    const page = await harness.navigateByUrl('/dashboard/admin', AdminMfaComponent);
+    await harness.fixture.whenStable();
+    expect(page.state()).toEqual(challengeStatus);
+    expect(api.status).toHaveBeenCalledTimes(2);
+  });
+
+  it('lets the prompt retry the status request when the guard request failed', async () => {
+    const api = setup();
+    api.status.mockRejectedValueOnce(new Error('Network unavailable'));
+    const harness = await RouterTestingHarness.create();
+    const page = await harness.navigateByUrl('/dashboard/admin', AdminMfaComponent);
+    await harness.fixture.whenStable();
+    expect(page.state()).toEqual(challengeStatus);
+    expect(api.status).toHaveBeenCalledTimes(2);
   });
 });

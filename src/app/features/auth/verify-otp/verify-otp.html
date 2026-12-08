@@ -25,7 +25,7 @@
     }
   </fieldset>
 
-  <p class="ca-field-hint otp-note">El código caduca en 15 minutos y admite 5 intentos.</p>
+  <p class="ca-field-hint otp-note">Tienes 15 minutos desde el registro para verificar el correo. El código admite 5 intentos.</p>
 
   <div [formGroup]="passwordForm" class="form">
     <p>Elige tu contraseña para activar la cuenta.</p>
@@ -62,5 +62,5 @@
   </div>
   <p class="ca-field-hint">¿Ya tienes cuenta? <a routerLink="/auth/login" class="ca-link">Inicia sesión</a> o
     <a routerLink="/auth/recuperar-contrasena" class="ca-link">recupera tu contraseña</a>.</p>
-  <p class="ca-field-hint">Si el correo es incorrecto, inicia un nuevo registro. El anterior caducará en 24 horas.</p>
+  <p class="ca-field-hint">Si el correo es incorrecto, usa otro correo. Si pasan 15 minutos desde que te registraste sin verificar el correo, vuelve a registrarte.</p>
 </ca-auth-shell>
