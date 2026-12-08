@@ -1,7 +1,7 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { AdminMfaApi, AdminMfaState } from '../../../core/services/admin-mfa';
+import { AdminMfaApi, AdminMfaChallengeHandoff, AdminMfaState } from '../../../core/services/admin-mfa';
 import { AuthService } from '../../../core/services/auth';
 import { rateLimitMessage } from '../../../core/services/rate-limit-message';
 import { AuthShellComponent } from '../../../shared/ui/auth-shell';
@@ -16,6 +16,7 @@ export class AdminMfaComponent implements OnInit {
   private readonly api = inject(AdminMfaApi);
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
+  private readonly initialNavigationInfo = this.router.currentNavigation()?.extras.info;
   readonly busy = signal(false);
   readonly failure = signal('');
   readonly state = signal<AdminMfaState | null>(null);
@@ -25,9 +26,11 @@ export class AdminMfaComponent implements OnInit {
   code = '';
   recovery = false;
 
-  async ngOnInit(): Promise<void> { await this.load(); }
+  async ngOnInit(): Promise<void> { await this.loadStatus(this.initialNavigationInfo); }
 
-  async load(): Promise<void> {
+  async load(): Promise<void> { await this.loadStatus(); }
+
+  private async loadStatus(info?: unknown): Promise<void> {
     await this.act(async () => {
       await this.auth.initialize();
       if (!this.auth.isAuthenticated()) {
@@ -38,7 +41,11 @@ export class AdminMfaComponent implements OnInit {
         await this.router.navigateByUrl('/dashboard/student');
         return;
       }
-      this.state.set(await this.api.status());
+      const sessionVersion = this.auth.sessionVersion();
+      const status = info instanceof AdminMfaChallengeHandoff && info.sessionVersion === sessionVersion
+        ? info.status
+        : await this.api.status();
+      if (sessionVersion === this.auth.sessionVersion()) this.state.set(status);
     });
   }
 

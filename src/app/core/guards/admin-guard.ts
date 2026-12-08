@@ -1,8 +1,8 @@
 import { inject } from '@angular/core';
-import { CanActivateFn, Router } from '@angular/router';
+import { CanActivateFn, RedirectCommand, Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { AuthService } from '../services/auth';
-import { AdminMfaApi } from '../services/admin-mfa';
+import { AdminMfaApi, AdminMfaChallengeHandoff } from '../services/admin-mfa';
 import { ProfileService } from '../services/profile';
 
 /** A dónde regresa quien no es administrador. */
@@ -21,11 +21,17 @@ export const adminGuard: CanActivateFn = async (_route, state) => {
   const profileService = inject(ProfileService);
   const mfa = inject(AdminMfaApi);
   const verification = async () => {
+    const challenge = router.createUrlTree(['/auth/admin-mfa']);
+    const sessionVersion = authService.sessionVersion();
     try {
       const status = await mfa.status();
-      return status.enforced && !status.verified ? router.createUrlTree(['/auth/admin-mfa']) : true;
+      if (sessionVersion !== authService.sessionVersion()) return challenge;
+      if (status.enforced && !status.verified) {
+        return new RedirectCommand(challenge, { info: new AdminMfaChallengeHandoff(sessionVersion, status) });
+      }
+      return true;
     } catch {
-      return router.createUrlTree(['/auth/admin-mfa']);
+      return challenge;
     }
   };
 

@@ -12,6 +12,11 @@ export interface AdminMfaState {
   verified: boolean;
   canEnroll: boolean;
 }
+/** Transient router metadata; never stored in browser history or reused to authorize access. */
+export class AdminMfaChallengeHandoff {
+  constructor(readonly sessionVersion: number, readonly status: AdminMfaState) {}
+}
+
 interface Setup { secret: string; periodSeconds: number; digits: number }
 interface Enrollment { recoveryCodes: string[] }
 
