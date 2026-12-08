@@ -23,3 +23,14 @@ usar ambos servicios localmente o ambos en el dominio publicado.
 Prueba visual manual pendiente en el entorno desplegado después de aplicar V13:
 subida, reemplazo y borrado, retorno a avatar, perfil administrador vacío,
 listado/detalle y clasificación en escritorio y móvil.
+
+## Subida directa a Supabase Storage
+
+El backend se publica primero (requiere V18 antes de usarlo). El frontend mantiene
+la subida anterior si el backend no ofrece el flujo directo. Configurar la CSP
+de producción para permitir `https://tbefyxtmbdrgvrcxacmw.supabase.co` en
+`connect-src` y `img-src` sin modificar otras directivas ni relajar la autenticación.
+Las fotos antiguas no se migran ni cambian. Los originales no se envían al backend
+por el flujo nuevo; se sube una miniatura y el servidor valida esa miniatura antes
+de publicarla. Las lecturas nuevas pasan por el control de acceso existente y se
+redirigen a un enlace firmado de corta duración, sin transportar los bytes por la API.
