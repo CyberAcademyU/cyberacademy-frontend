@@ -1,6 +1,6 @@
 <router-outlet></router-outlet>
-@if (auth.isAuthenticated()) {
-  <!-- Rocu exige sesión en el backend: sin ella el chat solo daría 401. -->
+@if (showRocu()) {
+  <!-- Rocu se monta solo después de que el panel protegido completa la navegación. -->
   <ca-chatbox />
 }
 <ca-message-notifications />

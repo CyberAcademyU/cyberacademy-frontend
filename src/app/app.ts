@@ -1,6 +1,8 @@
-import { Component, inject } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { SessionPolicyService } from './core/services/session-policy';
-import { RouterOutlet } from '@angular/router';
+import { NavigationEnd, PRIMARY_OUTLET, Router, RouterOutlet } from '@angular/router';
+import { filter, map } from 'rxjs';
 import { ChatboxComponent } from './chatbox/chatbox';
 import { MessageNotificationsComponent } from './features/messages/message-notifications';
 import { AuthService } from './core/services/auth';
@@ -13,6 +15,13 @@ import { AuthService } from './core/services/auth';
 })
 export class App {
   private readonly sessionPolicy = inject(SessionPolicyService);
-  protected readonly auth = inject(AuthService);
+  private readonly auth = inject(AuthService);
+  private readonly router = inject(Router);
+  private readonly inDashboard = toSignal(this.router.events.pipe(
+    filter((event): event is NavigationEnd => event instanceof NavigationEnd),
+    map(event => this.router.parseUrl(event.urlAfterRedirects)
+      .root.children[PRIMARY_OUTLET]?.segments[0]?.path === 'dashboard'),
+  ), { initialValue: false });
+  protected readonly showRocu = computed(() => this.auth.isAuthenticated() && this.inDashboard());
   title = 'CyberAcademy';
 }

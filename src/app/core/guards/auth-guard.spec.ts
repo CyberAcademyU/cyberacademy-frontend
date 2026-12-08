@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRouteSnapshot, RouterStateSnapshot } from '@angular/router';
 import { provideRouter } from '@angular/router';
+import { AdminMfaApi } from '../services/admin-mfa';
 import { AuthService } from '../services/auth';
 import { authGuard } from './auth-guard';
 
@@ -9,7 +10,8 @@ describe('authGuard', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
-        { provide: AuthService, useValue: { isAuthenticated: () => true, initialize: () => Promise.resolve() } },
+        { provide: AuthService, useValue: { isAuthenticated: () => true, isAdmin: () => false, initialize: () => Promise.resolve() } },
+        { provide: AdminMfaApi, useValue: {} },
       ],
     });
   });
