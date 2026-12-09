@@ -15,7 +15,7 @@ Este repositorio contiene las pantallas y la navegación. Angular presenta el co
 
 ### 2. Hacer el recorrido como estudiante
 
-1. En la portada, pulsa **Crear cuenta**. Si te registras con correo y contraseña, escríbelos y confirma el **código de 6 dígitos** que llega al correo. Tienes **15 minutos desde el registro**; si no verificas a tiempo, vuelve a registrarte. Si no ves el correo, revisa spam, comprueba la dirección y usa la opción de reenvío antes de que venza el plazo. Si ya tienes cuenta, usa **Iniciar sesión** o la recuperación de contraseña.
+1. En la portada, pulsa **Crear cuenta**. Para registrarte por correo, escribe tu nombre, apellido y correo, confirma que la dirección esté bien escrita y pulsa **Sí, enviar código**. En la siguiente pantalla, introduce el **código de 6 dígitos** que llega al correo y elige y repite tu contraseña antes de activar la cuenta. Tienes **15 minutos desde el registro**; si no verificas a tiempo, vuelve a registrarte. Si no ves el correo, revisa spam, comprueba la dirección y usa la opción de reenvío antes de que venza el plazo. Si ya tienes cuenta, usa **Iniciar sesión** o la recuperación de contraseña.
 2. También puedes entrar con **Google** y completar el perfil si la aplicación te lo solicita.
 3. En **Aprender**, abre un módulo activo. Lee la primera teoría y pulsa **Comprobar respuesta**. Una respuesta correcta habilita el siguiente paso. Tras las **tres teorías** se habilita la **práctica**.
 4. Revisa tus respuestas antes de confirmar. La práctica es de **un solo intento**: el servidor calcula y guarda la nota, y no puedes cambiar las respuestas después de enviarlas. Abre **Mis resultados** para consultar el avance y la nota de cada módulo.
@@ -30,7 +30,7 @@ No hay un rol separado de profesor. El registro público da acceso **como estudi
 | **Resumen** | Indicadores, avance por módulo y actividad reciente. |
 | **Módulos** | Creación de módulos, orden en el catálogo, nota mínima y **Editar contenido** para preparar las teorías y las preguntas de la práctica. |
 | **Estudiantes** | Avance, notas por módulo y detalle de cada estudiante. La nota se obtiene de la práctica; no se registra a mano. |
-| **Enviar mensaje** | Redacción y confirmación de un aviso para todos los estudiantes activos y verificados o para una selección. Se recibe dentro de la web; no se envía por correo ni como notificación móvil. Para la demostración, basta con mostrar la vista previa. |
+| **Enviar mensaje** | Redacción y confirmación de un aviso para todos los estudiantes activos y verificados o para una selección. Se recibe dentro de la web; no se envía por correo ni como notificación móvil. Para mostrar la vista previa con el texto y el número de destinatarios, usa **Revisar envío** y no pulses **Confirmar y enviar**. |
 | **Mi perfil → Cuenta y seguridad → Segundo factor** | Estado del autenticador. El acceso de administrador pide MFA después de la contraseña o del inicio con Google. Se usa el código de la app autenticadora, distinto al código de registro que llega al correo. |
 
 ### Imágenes y video en una teoría
