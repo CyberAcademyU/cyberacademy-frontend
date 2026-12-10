@@ -2,11 +2,11 @@
 
 Interfaz web de CyberAcademy, una plataforma educativa para aprender ciberseguridad mediante teoría, preguntas de comprensión y prácticas calificadas.
 
-**[Abrir la web](https://migueltalavera.site/) · [Guía para el profesor](#guía-para-el-profesor) · [Repositorio del backend](https://github.com/CyberAcademyU/cyberacademy-backend) · [Código de la web publicada](https://github.com/CyberAcademyU/cyberacademy-frontend/tree/develop)**
+**[Abrir la web](https://migueltalavera.site/) · [Cómo usar CyberAcademy](#cómo-usar-cyberacademy) · [Repositorio del backend](https://github.com/CyberAcademyU/cyberacademy-backend) · [Código de la web publicada](https://github.com/CyberAcademyU/cyberacademy-frontend/tree/develop)**
 
 Este repositorio contiene las pantallas y la navegación. Angular presenta el contenido y recoge las respuestas; el backend Spring Boot decide los permisos, califica las prácticas y guarda el progreso. Esta guía describe la **web publicada**, que se despliega desde `develop`. GitHub abre `master` por defecto; usa `develop` para seguir el código de la versión publicada.
 
-## Guía para el profesor
+## Cómo usar CyberAcademy
 
 ### 1. Visitar la web sin cuenta
 
@@ -23,7 +23,7 @@ Este repositorio contiene las pantallas y la navegación. Angular presenta el co
 
 ### 3. Ver el panel de administración en una demostración
 
-No hay un rol separado de profesor. El registro público da acceso **como estudiante**. Para ver el panel de administración, coordina una demostración con quien administra CyberAcademy, idealmente en un entorno de prueba con datos ficticios. No hace falta compartir contraseñas ni usar datos reales de estudiantes.
+El registro público da acceso **como estudiante**. Para ver el panel de administración, coordina una demostración con quien administra CyberAcademy, idealmente en un entorno de prueba con datos ficticios. No hace falta compartir contraseñas ni usar datos reales de estudiantes.
 
 | Sección | Qué se puede mostrar |
 | --- | --- |
@@ -77,4 +77,4 @@ Abre `http://localhost:4200`. La configuración de desarrollo del repositorio ap
 
 Render aloja el frontend como sitio estático y el backend por separado. El frontend se compila desde `develop` con `npm ci && npm run build`. Las rutas de Angular necesitan la reescritura `/* → /index.html` para abrirse directamente o recargarse. Cualquier nuevo origen debe autorizarse explícitamente en el backend; nunca guardes tokens, contraseñas ni archivos `.env` en Git.
 
-Para cambios de código, crea una rama desde `develop`, abre un Pull Request y espera revisión y pruebas antes de fusionar. El alcance de la documentación y la evaluación es **web**; no se necesita Android Studio ni instalar un APK.
+Para cambios de código, crea una rama desde `develop`, abre un Pull Request y espera revisión y pruebas antes de fusionar. Para usar la versión web no necesitas Android Studio ni instalar un APK.
